@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge, empty %}
+{% block title %}My students{% endblock %}
+{% block heading %}My students{% endblock %}
+{% block content %}
+<section class="panel">
+{% if apps %}<div class="table-wrap"><table>
+  <thead><tr><th>Student</th><th>Internship</th><th>Progress</th><th>Last update</th><th>Status</th><th>Grade</th><th></th></tr></thead>
+  <tbody>{% for a in apps %}<tr>
+    <td><strong>{{ a.student_name }}</strong><br><span class="muted">{{ a.student_usn }}</span></td>
+    <td>{{ a.internship_title }}<br><span class="muted">{{ a.company_name }}</span></td>
+    <td><div class="meter small"><span style="width: {{ a.latest.percent if a.latest else 0 }}%"></span></div>{{ a.latest.percent if a.latest else 0 }}%</td>
+    <td>{{ a.latest.created_at|dt if a.latest else 'No updates' }}</td>
+    <td>{{ badge(a.status) }}</td><td>{{ a.final_grade or '—' }}</td>
+    <td><a class="btn small" href="{{ url_for('faculty.review', application_id=a.application_id) }}">Open</a></td>
+  </tr>{% endfor %}</tbody></table></div>
+{% else %}{{ empty('No students assigned', 'You are assigned at the start of the internship.') }}{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import chips, empty %}
+{% block title %}Roles &amp; skills{% endblock %}
+{% block heading %}Roles &amp; required skills{% endblock %}
+{% block content %}
+<div class="cols wide-left">
+  <section class="panel">
+    {% if items %}<div class="table-wrap"><table>
+      <thead><tr><th>Role</th><th>Required skills</th><th>Applicants</th><th>Status</th><th></th></tr></thead>
+      <tbody>{% for i in items %}<tr>
+        <td><strong>{{ i.title }}</strong><br><span class="muted">{{ i.company_name }}</span></td>
+        <td>{{ chips(i.required_skills) }}</td><td>{{ i.applicants }}/{{ i.openings }}</td>
+        <td><span class="badge {{ 's-selected' if i.status == 'open' else 's-rejected' }}">{{ i.status|capitalize }}</span>
+            {% if not i.company_active %}<br><span class="muted">Company not approved</span>{% endif %}</td>
+        <td><form method="post" action="{{ url_for('staff.toggle_internship', internship_id=i.internship_id) }}"><button class="btn small">{{ 'Close' if i.status == 'open' else 'Reopen' }}</button></form></td>
+      </tr>{% endfor %}</tbody></table></div>
+    {% else %}{{ empty('No roles yet', 'Add a role with its required skills using the form.') }}{% endif %}
+  </section>
+  <section class="panel">
+    <h2>Add role</h2>
+    {% if companies %}
+    <form method="post" class="stack">
+      <label>Company<select name="company_id" required>{% for c in companies %}<option value="{{ c.company_id }}">{{ c.name }}</option>{% endfor %}</select></label>
+      <label>Role title<input name="title" required></label>
+      <label>Description<textarea name="description" rows="3"></textarea></label>
+      <label>Required skills (comma separated)<input name="required_skills" placeholder="Java, SQL, HTML" required></label>
+      <div class="grid2">
+        <label>Min CGPA<input name="min_cgpa" type="number" step="0.1" min="0" max="10" value="6.5"></label>
+        <label>Weeks<input name="duration_weeks" type="number" min="1" max="52" value="8"></label>
+        <label>Stipend (₹/mo)<input name="stipend" type="number" min="0" value="10000"></label>
+        <label>Openings<input name="openings" type="number" min="1" value="2"></label>
+      </div>
+      <button class="btn primary">Save role</button>
+    </form>
+    {% else %}<p class="muted">Add a company first.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

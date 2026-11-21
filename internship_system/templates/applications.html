@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge, chips, empty %}
+{% block title %}My applications{% endblock %}
+{% block heading %}My applications{% endblock %}
+{% block content %}
+<section class="panel">
+{% if apps %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Internship</th><th>Match</th><th>Applied</th><th>Faculty guide</th><th>Status</th></tr></thead>
+    <tbody>{% for a in apps %}
+      <tr><td><strong>{{ a.internship_title }}</strong><br><span class="muted">{{ a.company_name }}</span>
+            {% if a.missing %}<p class="gap">Skill gap: {{ a.missing|join(', ') }}</p>{% endif %}</td>
+          <td>{{ a.match_percent }}%</td>
+          <td>{{ a.applied_at|dt('%d %b %Y') }}</td><td>{{ a.faculty_name or '—' }}</td>
+          <td>{{ badge(a.status) }}{% if a.status_reason %}<p class="reason">Reason: {{ a.status_reason }}</p>{% endif %}
+              {% if a.final_grade %}<p class="ok">Grade {{ a.final_grade }}</p>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+{% else %}{{ empty('No applications yet', 'Open Find internships and apply to a role that matches your skills.') }}{% endif %}
+</section>
+{% endblock %}

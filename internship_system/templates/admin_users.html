@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}User accounts{% endblock %}
+{% block heading %}User accounts{% endblock %}
+{% block content %}
+<nav class="tabs" aria-label="Filter by role">
+  <a href="{{ url_for('admin.users') }}" class="{{ 'on' if not current }}">All</a>
+  {% for r in roles %}<a href="{{ url_for('admin.users', role=r) }}" class="{{ 'on' if current == r }}">{{ labels[r] }}</a>{% endfor %}
+</nav>
+<div class="cols wide-left">
+  <section class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>{% for u in items %}<tr>
+      <td>{{ u.user_id }}</td><td><strong>{{ u.name }}</strong><br><span class="muted">{{ u.username }}</span></td>
+      <td>{{ u.role|label }}</td>
+      <td><span class="badge {{ 's-rejected' if u.active == false else 's-approved' }}">{{ 'Inactive' if u.active == false else 'Active' }}</span></td>
+      <td>
+        <form method="post" action="{{ url_for('admin.toggle_user', user_id=u.user_id) }}" style="display:inline"><button class="btn small">{{ 'Activate' if u.active == false else 'Deactivate' }}</button></form>
+        <details class="more"><summary>Reset password</summary>
+          <form method="post" action="{{ url_for('admin.reset_password', user_id=u.user_id) }}" class="reason-form">
+            <input name="password" type="password" minlength="6" placeholder="New password" required><button class="btn small">Reset</button></form></details>
+      </td></tr>{% endfor %}</tbody></table></div></section>
+  <section class="panel">
+    <h2>Create account</h2>
+    <form method="post" class="stack">
+      <label>Full name<input name="name" required></label>
+      <label>Username<input name="username" required></label>
+      <label>Temporary password<input name="password" type="password" minlength="6" required></label>
+      <label>Department<input name="department" value="CSE"></label>
+      <label>Role<select name="role">{% for r in roles %}<option value="{{ r }}">{{ labels[r] }}</option>{% endfor %}</select></label>
+      <button class="btn primary">Create account</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% macro badge(status) %}
+<span class="badge s-{{ status|lower|replace(' ', '-') }}">{{ status }}</span>
+{% endmacro %}
+
+{% macro ring(percent, size='') %}
+{% set tone = 'high' if percent >= 70 else ('mid' if percent >= 40 else 'low') %}
+<div class="ring {{ tone }} {{ size }}" style="--p: {{ percent }}" role="img" aria-label="{{ percent|round(0)|int }} percent skill match">
+  <span>{{ percent|round(0)|int }}<small>%</small></span>
+</div>
+{% endmacro %}
+
+{% macro chips(skills, matched=none) %}
+<ul class="chips">
+  {% for s in skills %}
+  <li class="chip {{ 'hit' if matched is not none and s in matched else '' }}">{{ s }}</li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro empty(title, text) %}
+<div class="empty"><h3>{{ title }}</h3><p>{{ text }}</p></div>
+{% endmacro %}
+
+{% macro company_state(c) %}
+{% if c.active %}<span class="badge s-approved">Active</span>
+{% elif c.decision == 'Rejected' or c.final == 'Rejected' %}<span class="badge s-rejected">Rejected</span>
+{% elif c.decision == 'Approved' %}<span class="badge s-awaiting">Awaiting HOD</span>
+{% else %}<span class="badge s-pending">Pending</span>{% endif %}
+{% endmacro %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge, ring, empty %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Hello, {{ me.name.split()[0] }}{% endblock %}
+{% block content %}
+{% if me.role == 'student' %}
+<section class="panel banner"><strong>Placement status:</strong> {{ placement }}
+  {% if me.placement_company %}<span class="muted"> · {{ me.placement_company }}</span>{% endif %}</section>
+{% endif %}
+<section class="stats">
+  {% for label, value in stats %}<div class="stat"><span class="num">{{ value }}</span><span class="lbl">{{ label }}</span></div>{% endfor %}
+</section>
+
+<div class="cols">
+  <section class="panel">
+    {% if me.role == 'student' %}
+      <header class="panel-head"><h2>Best matches for you</h2><a href="{{ url_for('student.internships') }}">See all</a></header>
+      {% for i in top_matches %}
+      <a class="row-link" href="{{ url_for('student.internship_detail', internship_id=i.internship_id) }}">
+        {{ ring(i.match_percent, 'sm') }}
+        <div><strong>{{ i.title }}</strong><span class="muted">{{ i.company_name }} · {{ i.location }}</span></div>
+      </a>
+      {% else %}{{ empty('No matches above the threshold yet', 'Add more skills to your profile, or propose a company you would like to join.') }}{% endfor %}
+    {% elif me.role == 'faculty' %}
+      <header class="panel-head"><h2>Your students</h2><a href="{{ url_for('faculty.reviews') }}">Open all</a></header>
+      {% for a in applications %}
+      <a class="row-link" href="{{ url_for('faculty.review', application_id=a.application_id) }}">
+        <div class="avatar">{{ a.student_name[:1] }}</div>
+        <div><strong>{{ a.student_name }}</strong><span class="muted">{{ a.internship_title }} · {{ a.company_name }}</span></div>{{ badge(a.status) }}</a>
+      {% else %}{{ empty('No students assigned', 'You are assigned at the start of the internship.') }}{% endfor %}
+    {% elif me.role == 'admin' %}
+      <header class="panel-head"><h2>Administration</h2></header>
+      <a class="row-link" href="{{ url_for('admin.users') }}"><div><strong>Manage user accounts</strong><span class="muted">Create, deactivate and reset passwords</span></div></a>
+      <a class="row-link" href="{{ url_for('admin.system_settings') }}"><div><strong>System settings</strong><span class="muted">Skill-match threshold and registration</span></div></a>
+    {% else %}
+      <header class="panel-head"><h2>Latest applications</h2><a href="{{ url_for('staff.applications') }}">Open all</a></header>
+      {% for a in applications %}
+      <div class="row-link static">{{ ring(a.match_percent, 'sm') }}
+        <div><strong>{{ a.student_name }}</strong><span class="muted">{{ a.internship_title }} · {{ a.company_name }}</span></div>{{ badge(a.status) }}</div>
+      {% else %}{{ empty('No applications yet', 'They appear here as soon as students apply.') }}{% endfor %}
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <header class="panel-head"><h2>Recent notifications</h2><a href="{{ url_for('main.notifications') }}">View all</a></header>
+    {% for n in notifications %}
+    <div class="note {{ '' if n.read else 'new' }}"><p>{{ n.message }}</p><time>{{ n.created_at|dt }}</time></div>
+    {% else %}{{ empty('All quiet', 'Updates show up here as they happen.') }}{% endfor %}
+  </section>
+</div>
+{% if me.role == 'student' and applications %}
+<section class="panel">
+  <header class="panel-head"><h2>My latest applications</h2><a href="{{ url_for('student.applications') }}">View all</a></header>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Internship</th><th>Company</th><th>Match</th><th>Status</th></tr></thead>
+    <tbody>{% for a in applications %}<tr><td>{{ a.internship_title }}</td><td>{{ a.company_name }}</td><td>{{ a.match_percent }}%</td><td>{{ badge(a.status) }}{% if a.status_reason %}<br><span class="muted">{{ a.status_reason }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

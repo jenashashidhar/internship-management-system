@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}System settings{% endblock %}
+{% block heading %}System settings{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <form method="post" class="stack">
+    <label>Skill-match threshold (%)
+      <input name="min_match_percent" type="number" step="1" min="0" max="100" value="{{ s.min_match_percent|int }}" required></label>
+    <p class="muted">Students only see companies where their skills match at least this much (they can still choose to view all).</p>
+    <label style="display:flex;gap:.6rem;align-items:center"><input type="checkbox" name="registration_open" style="width:auto;margin:0" {{ 'checked' if s.registration_open }}> Allow students to create their own accounts</label>
+    <button class="btn primary">Save settings</button>
+  </form>
+</section>
+{% endblock %}

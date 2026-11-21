@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Profile &amp; resume{% endblock %}
+{% block heading %}Profile &amp; resume{% endblock %}
+{% block content %}
+<section class="panel banner"><strong>Placement status:</strong> {{ placement[student.placement_status] }}
+  {% if student.placement_company %}<span class="muted"> · {{ student.placement_company }}</span>{% endif %}
+  <p class="muted" style="margin:.3rem 0 0">Only the Placement Officer can change this.</p></section>
+<section class="panel narrow">
+  <p class="muted">Match scores and eligibility use your CGPA and skills. Saving updates every score immediately.</p>
+  <form method="post" enctype="multipart/form-data" class="grid2">
+    <label>Name<input value="{{ student.name }}" disabled></label>
+    <label>USN<input name="usn" value="{{ student.usn }}"></label>
+    <label>Branch<input name="branch" value="{{ student.branch }}"></label>
+    <label>CGPA<input name="cgpa" type="number" step="0.01" min="0" max="10" value="{{ student.cgpa }}" required></label>
+    <label class="full">Skills
+      <div class="tags" data-tags><input type="hidden" name="skills" value="{{ student.skills|join(', ') }}"><div class="tag-list"></div><input class="tag-entry" placeholder="Type a skill and press Enter"></div>
+    </label>
+    <label class="full">Resume summary (projects, achievements)
+      <textarea name="resume_text" rows="5" maxlength="2000">{{ student.resume_text }}</textarea></label>
+    <label class="full">Resume file (PDF or Word, up to 5 MB)
+      <input type="file" name="resume" accept=".pdf,.doc,.docx">
+      {% if student.resume_file %}<span class="muted">Current file: <a href="{{ url_for('main.download', kind='resume', item_id=student.user_id) }}">{{ student.resume_name }}</a></span>{% endif %}
+    </label>
+    <div class="full"><button class="btn primary">Save profile</button></div>
+  </form>
+</section>
+{% endblock %}

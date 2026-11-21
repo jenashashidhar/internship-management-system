@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge, empty %}
+{% block title %}Progress &amp; grades{% endblock %}
+{% block heading %}Progress &amp; grades{% endblock %}
+{% block content %}
+{% for a in apps %}
+<section class="panel">
+  <header class="panel-head"><div><h2>{{ a.internship_title }}</h2><span class="muted">{{ a.company_name }} · Faculty guide: {{ a.faculty_name or 'not assigned yet' }}</span></div>{{ badge(a.status) }}</header>
+  {% if a.final_grade %}<div class="note new"><p><strong>Final grade: {{ a.final_grade }}</strong> ({{ a.final_marks }}/100)</p>{% if a.grade_remarks %}<time>{{ a.grade_remarks }}</time>{% endif %}</div>{% endif %}
+  <div class="meter" aria-label="{{ a.percent }} percent complete"><span style="width: {{ a.percent }}%"></span></div>
+  <p class="muted">{{ a.percent }}% complete</p>
+  {% if a.status != 'Completed' %}
+  <form method="post" class="inline-form">
+    <input type="hidden" name="application_id" value="{{ a.application_id }}">
+    <label>Progress <output>{{ a.percent }}</output>%<input type="range" name="percent" min="0" max="100" value="{{ a.percent }}" data-output></label>
+    <label class="grow">What did you work on?<input name="note" maxlength="500" required></label>
+    <button class="btn primary">Save update</button>
+  </form>
+  {% endif %}
+  <div class="cols">
+    <div><h3>Progress updates</h3>
+      {% for h in a.history|reverse %}<div class="note"><p><strong>{{ h.percent }}%</strong> · {{ h.note }}</p><time>{{ h.created_at|dt }}</time></div>
+      {% else %}<p class="muted">No updates yet.</p>{% endfor %}
+      <h3>Assignments</h3>
+      {% for x in a.assignments %}<div class="note"><p><strong>{{ x.title }}</strong> · <a class="filelink" href="{{ url_for('main.download', kind='assignment', item_id=x.assignment_id) }}">{{ x.original_name }}</a></p><time>{{ x.created_at|dt }}</time></div>
+      {% else %}<p class="muted">No assignments submitted.</p>{% endfor %}
+      <form method="post" action="{{ url_for('student.submit_assignment') }}" enctype="multipart/form-data" class="stack">
+        <input type="hidden" name="application_id" value="{{ a.application_id }}">
+        <label>Assignment title<input name="title" required></label>
+        <label>File<input type="file" name="file" required></label>
+        <label>Note (optional)<input name="note"></label>
+        <button class="btn">Submit assignment</button>
+      </form>
+    </div>
+    <div><h3>Faculty feedback</h3>
+      {% for f in a.feedback %}<div class="note new"><p>{{ f.comment }}</p><time>Score {{ f.score }}/10 · {{ f.created_at|dt }}</time></div>
+      {% else %}<p class="muted">Feedback from your faculty guide will appear here.</p>{% endfor %}</div>
+  </div>
+</section>
+{% else %}<section class="panel">{{ empty('Nothing to track yet', 'Progress opens once you are marked as Selected.') }}</section>{% endfor %}
+{% endblock %}

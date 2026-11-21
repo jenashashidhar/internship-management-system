@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge %}
+{% block title %}Review {{ a.student_name }}{% endblock %}
+{% block heading %}{{ a.student_name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('faculty.reviews') }}">← All students</a></p>
+<div class="cols">
+  <section class="panel">
+    <header class="panel-head"><div><h2>{{ a.internship_title }}</h2><span class="muted">{{ a.company_name }}</span></div>{{ badge(a.status) }}</header>
+    <h3>Progress updates</h3>
+    {% for h in history|reverse %}<div class="note"><p><strong>{{ h.percent }}%</strong> · {{ h.note }}</p><time>{{ h.created_at|dt }}</time></div>
+    {% else %}<p class="muted">The student has not posted an update yet.</p>{% endfor %}
+    <h3>Assignments</h3>
+    {% for x in assignments %}<div class="note"><p><strong>{{ x.title }}</strong> · <a class="filelink" href="{{ url_for('main.download', kind='assignment', item_id=x.assignment_id) }}">{{ x.original_name }}</a></p>{% if x.note %}<p>{{ x.note }}</p>{% endif %}<time>{{ x.created_at|dt }}</time></div>
+    {% else %}<p class="muted">No assignments submitted.</p>{% endfor %}
+  </section>
+  <section class="panel">
+    <h2>Give feedback</h2>
+    <form method="post" class="stack">
+      <label>Comment<textarea name="comment" rows="4" maxlength="600" required></textarea></label>
+      <label>Score <output>7</output>/10<input type="range" name="score" min="0" max="10" value="7" data-output></label>
+      <button class="btn primary">Send feedback</button>
+    </form>
+    {% for f in feedback %}<div class="note"><p>{{ f.comment }}</p><time>Score {{ f.score }}/10 · {{ f.created_at|dt }}</time></div>{% endfor %}
+    <h3>Final grade</h3>
+    {% if a.final_grade %}
+      <div class="note new"><p><strong>{{ a.final_grade }}</strong> ({{ a.final_marks }}/100)</p><time>{{ a.grade_remarks }}</time></div>
+    {% elif a.status == 'Completed' %}
+      <form method="post" action="{{ url_for('faculty.grade', application_id=a.application_id) }}" class="stack">
+        <label>Final marks (0-100)<input name="marks" type="number" min="0" max="100" required></label>
+        <label>Remarks<input name="remarks" maxlength="300"></label>
+        <button class="btn primary" data-confirm="Award the final grade? This cannot be changed here.">Award final grade</button>
+      </form>
+    {% else %}<p class="muted">The final grade opens when the student completes the internship (100% progress).</p>{% endif %}
+  </section>
+</div>
+{% endblock %}
