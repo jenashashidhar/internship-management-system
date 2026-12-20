@@ -9,7 +9,7 @@ const { log } = require('../../services/audit');
 const { auth } = require('./auth');
 
 module.exports = (app) => {
-  // ---------- admin: users, roles, status history -----------
+  // ---------- admin: users, roles, status history ----------
   const USERQ =
     'SELECT u.id,u.name,u.email,u.role,u.dept,u.active,u.status_reason,u.status_changed_at,(SELECT a.name FROM users a WHERE a.id=u.status_changed_by) status_changed_by,s.usn FROM users u LEFT JOIN students s ON s.user_id=u.id ';
   const EMAILRE = /^\S+@\S+\.\S+$/;

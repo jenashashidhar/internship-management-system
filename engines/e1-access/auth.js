@@ -1,4 +1,4 @@
-// E1 (access):checks the token,the session and the role
+// E1 (access): checks the token, the session and the role
 const jwt = require('jsonwebtoken');
 const { SECRET } = require('../../config');
 const { db } = require('../e3-data/connection');

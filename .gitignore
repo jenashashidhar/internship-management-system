@@ -1,0 +1,7 @@
+node_modules
+internship.db*
+uploads
+tests/test.db*
+tests/test-uploads
+tests/test-results.json
+data/real-data.json
