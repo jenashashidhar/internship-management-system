@@ -1,14 +1,22 @@
 {
   "name": "internship-ms",
   "version": "2.0.0",
-  "scripts": { "start": "node server.js", "test": "node tests/run-tests.js",
-    "db": "node tools/show-data.js", "import": "node tools/import-data.js" },
-  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run-tests.js",
+    "db": "node tools/show-data.js",
+    "import": "node tools/import-data.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "express": "^4.19.2",
-    "jszip": "^3.10.1",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.2",
+    "jszip": "^3.10.1",
     "multer": "^2.0.2",
     "pdfjs-dist": "6.2.108"
   }

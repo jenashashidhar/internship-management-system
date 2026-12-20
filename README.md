@@ -42,18 +42,3 @@ Student self-registration is removed. Run `npm start` once, stop it, then `npm r
 Coordinator: edits records and placement, approves documents (Certificates page), downloads certificate and offer letter. Placement Officer: view only, all departments.
 **Company details:** Coordinator > Companies (or Certificates > add details) stores each company's contact person, designation, address, phone and email. The offer letter is addressed to them ("To, … Dear <contact>,") with a subject line; it cannot be generated until the company address is saved.
 To change the offer letter, replace templates/offer-letter.docx (keep the same field labels).
-
-## Where to find things
-| Folder / file | What is in it |
-|---|---|
-| `server.js` | Starts the app and connects the routes |
-| `config.js` | Secret, file locations, departments, roles, permissions |
-| `engines/e1-access/` | Login, logout, session and role checks, admin user and role management |
-| `engines/e2-logic/matching.js` | Skill parsing and match percentage |
-| `engines/e3-data/` | SQLite connection, tables, shared queries, seed data |
-| `engines/e4-web/routes/` | One file per screen area: profile, application, coordinator, placement, documents, HOD, progress, dashboard, common |
-| `services/` | Audit log and notifications, student skills, company details |
-| `middleware/`, `utils/` | Upload limits, error helpers, department rules |
-| `lib/` | Resume reading and Word document generation |
-
-Route files still contain their own SQL, so E3 is not yet the only layer that touches the database.
